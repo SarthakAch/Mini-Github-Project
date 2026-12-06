@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../AssignmentWorkflow.Application/AssignmentWorkflow.Application.csproj" />
+    <ProjectReference Include="../AssignmentWorkflow.Contracts/AssignmentWorkflow.Contracts.csproj" />
+    <ProjectReference Include="../AssignmentWorkflow.Data/AssignmentWorkflow.Data.csproj" />
+  </ItemGroup>
+</Project>

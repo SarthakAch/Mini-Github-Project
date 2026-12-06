@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" Version="4.11.8" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AssignmentWorkflow.Contracts/AssignmentWorkflow.Contracts.csproj" />
+  </ItemGroup>
+</Project>

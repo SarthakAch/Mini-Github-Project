@@ -1,0 +1,39 @@
+@implements IDisposable
+
+<FluentCard Style="max-width: 560px; padding: 24px;">
+    <h3>Accept Assignment</h3>
+
+    @if (!string.IsNullOrWhiteSpace(confirmationMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Success" Style="margin-bottom: 16px;">
+            @confirmationMessage
+        </FluentMessageBar>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" Style="margin-bottom: 16px;">
+            @errorMessage
+        </FluentMessageBar>
+    }
+
+    <EditForm Model="this" OnValidSubmit="HandleSubmitAsync">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentTextField @bind-Value="studentIdText"
+                             Label="Student ID (GUID)"
+                             Required="true"
+                             Style="width: 100%;" />
+
+            <FluentTextField @bind-Value="assignmentIdText"
+                             Label="Assignment ID (GUID)"
+                             Required="true"
+                             Style="width: 100%;" />
+
+            <FluentButton Type="ButtonType.Submit"
+                          Appearance="Appearance.Accent"
+                          Disabled="isSubmitting">
+                @(isSubmitting ? "Accepting..." : "Accept Assignment")
+            </FluentButton>
+        </FluentStack>
+    </EditForm>
+</FluentCard>
