@@ -1,0 +1,70 @@
+@baseUrl = https://localhost:7043
+@adminKey = REPLACE_WITH_YOUR_LOCAL_KEY
+
+### 01 Create an instructor. Expect 201.
+# @name createInstructor
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Dr. Ada Lovelace",
+  "userRole": "Instructor"
+}
+
+### 02 Create a student. Expect 201.
+# @name createStudent
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Sarthak Acharya",
+  "userRole": "Student"
+}
+
+### 03 Create an assignment as the instructor. Expect 201.
+# @name createAssignment
+POST {{baseUrl}}/api/assignments
+Content-Type: application/json
+
+{
+  "instructorId": "{{createInstructor.response.body.$.userId}}",
+  "name": "Clean Architecture Lab",
+  "description": "Accept this assignment to initialize your repository record.",
+  "dueDate": "2026-12-20"
+}
+
+### 04 Accept the assignment as the student. Expect 201 and confirmationMessage.
+# @name acceptAssignment
+POST {{baseUrl}}/api/acceptances
+Content-Type: application/json
+
+{
+  "studentId": "{{createStudent.response.body.$.userId}}",
+  "assignmentId": "{{createAssignment.response.body.$.assignmentId}}"
+}
+
+### 05 Read the persisted acceptance record. Expect 200.
+GET {{baseUrl}}/api/acceptances/{{acceptAssignment.response.body.$.studentRepositoryId}}
+
+### 06 Instructor attempting to accept an assignment. Expect 403.
+POST {{baseUrl}}/api/acceptances
+Content-Type: application/json
+
+{
+  "studentId": "{{createInstructor.response.body.$.userId}}",
+  "assignmentId": "{{createAssignment.response.body.$.assignmentId}}"
+}
+
+### 07 Duplicate acceptance by the same student. Expect 409 with ASSIGNMENT_ALREADY_ACCEPTED.
+POST {{baseUrl}}/api/acceptances
+Content-Type: application/json
+
+{
+  "studentId": "{{createStudent.response.body.$.userId}}",
+  "assignmentId": "{{createAssignment.response.body.$.assignmentId}}"
+}
+
+### 08 Verify background worker created a notification for the student. Expect 200 with 1 notification.
+GET {{baseUrl}}/api/notifications/{{createStudent.response.body.$.userId}}

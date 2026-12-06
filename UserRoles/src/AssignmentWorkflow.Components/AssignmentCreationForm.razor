@@ -1,0 +1,49 @@
+@implements IDisposable
+
+<FluentCard Style="max-width: 560px; padding: 24px;">
+    <h3>Create Assignment</h3>
+
+    @if (!string.IsNullOrWhiteSpace(confirmationMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Success" Style="margin-bottom: 16px;">
+            @confirmationMessage
+        </FluentMessageBar>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" Style="margin-bottom: 16px;">
+            @errorMessage
+        </FluentMessageBar>
+    }
+
+    <EditForm Model="this" OnValidSubmit="HandleSubmitAsync">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentTextField @bind-Value="instructorIdText"
+                             Label="Instructor ID (GUID)"
+                             Required="true"
+                             Style="width: 100%;" />
+
+            <FluentTextField @bind-Value="name"
+                             Label="Assignment Name"
+                             Required="true"
+                             Style="width: 100%;" />
+
+            <FluentTextArea @bind-Value="description"
+                            Label="Description"
+                            Required="true"
+                            Rows="4"
+                            Style="width: 100%;" />
+
+            <FluentDatePicker @bind-Value="selectedDueDate"
+                              Label="Due Date"
+                              Required="true" />
+
+            <FluentButton Type="ButtonType.Submit"
+                          Appearance="Appearance.Accent"
+                          Disabled="isSubmitting">
+                @(isSubmitting ? "Creating..." : "Create Assignment")
+            </FluentButton>
+        </FluentStack>
+    </EditForm>
+</FluentCard>

@@ -1,0 +1,78 @@
+# Copy this file to Registration.local.http before adding your real key.
+# Registration.local.http is ignored by Git.
+# Use the same key set in RegistrationAdmin__Key when starting the API.
+@baseUrl = https://localhost:7043
+@adminKey = REPLACE_WITH_YOUR_LOCAL_KEY
+
+### 01 Create a student. Expect 201 and Location header.
+# @name createUser
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Sarthak Acharya",
+  "userRole": "Student"
+}
+
+### 02 Read the user from 01. Expect 200 with the same ID and role.
+GET {{baseUrl}}/api/users/{{createUser.response.body.$.userId}}
+X-Registration-Key: {{adminKey}}
+
+### 03 Create an instructor. Expect 201.
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Demo Instructor",
+  "userRole": "Instructor"
+}
+
+### 04 Invalid role. Expect 400 and no inserted row.
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Invalid Role",
+  "userRole": "Admin"
+}
+
+### 05 Missing role. Expect 400 and no inserted row.
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Missing Role"
+}
+
+### 06 Blank name. Expect 400 and no inserted row.
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "   ",
+  "userRole": "Student"
+}
+
+### 07 Numeric role. Expect 400 and no inserted row.
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Numeric Role",
+  "userRole": 2
+}
+
+### 08 Missing administrator credential. Expect 401 and no inserted row.
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Unauthorized",
+  "userRole": "Instructor"
+}

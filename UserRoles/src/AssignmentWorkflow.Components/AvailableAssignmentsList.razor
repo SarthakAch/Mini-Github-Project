@@ -1,0 +1,38 @@
+@implements IDisposable
+
+<FluentCard Style="max-width: 720px; padding: 24px;">
+    <h3>Available Assignments</h3>
+
+    @if (isLoading)
+    {
+        <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12">
+            <FluentProgressRing />
+            <span>Loading assignments...</span>
+        </FluentStack>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error">
+            @errorMessage
+        </FluentMessageBar>
+    }
+    else if (assignments.Count == 0)
+    {
+        <FluentMessageBar Intent="MessageIntent.Info">
+            No assignments are currently available.
+        </FluentMessageBar>
+    }
+    else
+    {
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            @foreach (var assignment in assignments)
+            {
+                <FluentCard Style="padding: 16px;">
+                    <h4 style="margin: 0 0 6px 0;">@assignment.Name</h4>
+                    <p style="margin: 0 0 8px 0;">@assignment.Description</p>
+                    <small>Due Date: @assignment.DueDate.ToString("yyyy-MM-dd")</small>
+                </FluentCard>
+            }
+        </FluentStack>
+    }
+</FluentCard>

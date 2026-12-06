@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="src/AssignmentWorkflow.Domain/AssignmentWorkflow.Domain.csproj" />
+  <Project Path="src/AssignmentWorkflow.Data/AssignmentWorkflow.Data.csproj" />
+  <Project Path="tests/AssignmentWorkflow.Tests/AssignmentWorkflow.Tests.csproj" />
+  <Project Path="src/AssignmentWorkflow.Application/AssignmentWorkflow.Application.csproj" />
+  <Project Path="src/AssignmentWorkflow.Contracts/AssignmentWorkflow.Contracts.csproj" />
+  <Project Path="src/AssignmentWorkflow.Api/AssignmentWorkflow.Api.csproj" />
+  <Project Path="src/AssignmentWorkflow.Components/AssignmentWorkflow.Components.csproj" />
+</Solution>

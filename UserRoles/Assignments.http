@@ -1,0 +1,75 @@
+@baseUrl = https://localhost:7043
+@adminKey = REPLACE_WITH_YOUR_LOCAL_KEY
+
+### 01 Create an instructor first. Expect 201.
+# @name createInstructor
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Dr. Ada Lovelace",
+  "userRole": "Instructor"
+}
+
+### 02 Create a valid assignment. Expect 201 and confirmationMessage.
+# @name createAssignment
+POST {{baseUrl}}/api/assignments
+Content-Type: application/json
+
+{
+  "instructorId": "{{createInstructor.response.body.$.userId}}",
+  "name": "Clean Architecture Lab",
+  "description": "Implement assignment creation following Clean Architecture and SOLID.",
+  "dueDate": "2026-12-20"
+}
+
+### 03 Read the created assignment. Expect 200.
+GET {{baseUrl}}/api/assignments/{{createAssignment.response.body.$.assignmentId}}
+
+### 03b List all available assignments. Expect 200 with array ordered by dueDate.
+GET {{baseUrl}}/api/assignments
+
+### 04 Empty name. Expect 400.
+POST {{baseUrl}}/api/assignments
+Content-Type: application/json
+
+{
+  "instructorId": "{{createInstructor.response.body.$.userId}}",
+  "name": "   ",
+  "description": "Valid description",
+  "dueDate": "2026-12-20"
+}
+
+### 05 Past due date. Expect 400.
+POST {{baseUrl}}/api/assignments
+Content-Type: application/json
+
+{
+  "instructorId": "{{createInstructor.response.body.$.userId}}",
+  "name": "Expired Lab",
+  "description": "Should be rejected.",
+  "dueDate": "2020-01-01"
+}
+
+### 06 Create a student and attempt to create an assignment. Expect 403.
+# @name createStudent
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Sarthak Acharya",
+  "userRole": "Student"
+}
+
+### 07 Student attempting assignment creation. Expect 403.
+POST {{baseUrl}}/api/assignments
+Content-Type: application/json
+
+{
+  "instructorId": "{{createStudent.response.body.$.userId}}",
+  "name": "Student Attempt",
+  "description": "Should be forbidden.",
+  "dueDate": "2026-12-20"
+}
