@@ -1,0 +1,65 @@
+@baseUrl = https://localhost:7043
+@adminKey = REPLACE_WITH_YOUR_LOCAL_KEY
+
+### 01 Create an instructor. Expect 201.
+# @name createInstructor
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Dr. Ada Lovelace",
+  "userRole": "Instructor"
+}
+
+### 02 Create a student. Expect 201.
+# @name createStudent
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Sarthak Acharya",
+  "userRole": "Student"
+}
+
+### 03 Create an assignment. Expect 201.
+# @name createAssignment
+POST {{baseUrl}}/api/assignments
+Content-Type: application/json
+
+{
+  "instructorId": "{{createInstructor.response.body.$.userId}}",
+  "name": "Software Architecture Capstone",
+  "description": "Complete and submit your Mini GitHub repository.",
+  "dueDate": "2026-12-20"
+}
+
+### 04 Student submits work. Expect 201.
+# @name createSubmission
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "{{createStudent.response.body.$.userId}}",
+  "assignmentId": "{{createAssignment.response.body.$.assignmentId}}",
+  "repositoryUrl": "https://localhost/repos/capstone-v1"
+}
+
+### 05 Instructor views all submissions for the assignment (REV-01). Expect 200.
+GET {{baseUrl}}/api/assignments/{{createAssignment.response.body.$.assignmentId}}/submissions
+
+### 06 Instructor marks submission as Reviewed (REV-02). Expect 200.
+PATCH {{baseUrl}}/api/submissions/{{createSubmission.response.body.$.submissionId}}/review
+Content-Type: application/json
+
+{
+  "instructorId": "{{createInstructor.response.body.$.userId}}",
+  "status": "Reviewed"
+}
+
+### 07 Instructor views submission history log (REV-03). Expect 200 (Submitted -> Reviewed).
+GET {{baseUrl}}/api/submissions/{{createSubmission.response.body.$.submissionId}}/history
+
+### 08 Instructor views full assignment submission history (REV-03). Expect 200.
+GET {{baseUrl}}/api/assignments/{{createAssignment.response.body.$.assignmentId}}/history

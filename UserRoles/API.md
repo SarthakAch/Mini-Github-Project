@@ -28,6 +28,10 @@ Status outcomes:
 - 415: unsupported request media type.
 - 500: unexpected server/database failure; no successful confirmation is sent.
 
+## GET /api/users
+
+Returns `200 OK` with a JSON array of all registered `UserResponse` records ordered by name (requires `X-Registration-Key`). Used by the interactive presentation UI to populate the persona switcher.
+
 ## GET /api/users/{userId}
 
 Added to make the POST Location URL usable and to verify saved data. Returns 200 with the same response shape, 404 if the user is absent, or 401 for a missing/incorrect credential. The route requires a GUID identifier.
@@ -36,7 +40,7 @@ Added to make the POST Location URL usable and to verify saved data. Returns 200
 
 Use Registration.http as the shareable template. Store your actual key only in the ignored Registration.local.http copy. Request 01 must finish before request 02 can use its returned ID. See README for database and launch steps.
 
-A normal browser visit to `/` returns 404 because this update has no homepage. A student/instructor login and a registration UI are not implemented by these four backend tasks.
+Visiting `/` in a browser serves the interactive presentation UI (`wwwroot/index.html`) for demonstrating all Admin, Instructor, and Student workflows live.
 
 ## POST /api/assignments
 
@@ -105,3 +109,58 @@ Returns `200 OK` with `AssignmentAcceptanceResponse`, or `404 Not Found` if abse
 ## GET /api/notifications/{userId}
 
 Returns `200 OK` with a JSON array of `NotificationResponse` records (`notificationId`, `recipientUserId`, `assignmentId`, `message`, `createdAtUtc`) generated asynchronously by `AssignmentAcceptedWorker`, ordered newest first. Returns `[]` if no notifications exist yet.
+
+## POST /api/submissions
+
+Records a student's repository URL submission with an immutable UTC timestamp and due-date timeliness evaluation. Multiple submissions are allowed; each is stored as an immutable record.
+
+```json
+{
+  "studentId": "00000000-0000-0000-0000-000000000000",
+  "assignmentId": "00000000-0000-0000-0000-000000000000",
+  "repositoryUrl": "https://github.com/SarthakAch/Mini-Github-Project"
+}
+```
+
+Status outcomes:
+- `201 Created`: submission persisted; returns `SubmissionResponse` (including `submittedAtUtc`, `assignmentDueDate`, `isLate`, `timelinessStatus` (`"On Time"` or `"Late"`), and `status`) and `Location: /api/submissions/{submissionId}`.
+- `400 Bad Request`: invalid URL or empty identifiers (`ValidationProblemDetails`).
+- `403 Forbidden`: `studentId` belongs to an `Instructor`.
+- `404 Not Found`: `studentId` or `assignmentId` does not exist.
+
+## GET /api/submissions/{submissionId}
+
+Returns `200 OK` with `SubmissionResponse`, or `404 Not Found` if absent.
+
+## GET /api/submissions/latest?studentId={guid}&assignmentId={guid}
+
+Returns `200 OK` with the most recent `SubmissionResponse` (including latest timestamp and `"On Time"`/`"Late"` status) for the student and assignment, or `404 Not Found` if no submissions exist.
+
+## GET /api/assignments/{assignmentId}/submissions
+
+Returns `200 OK` with a JSON array of `AssignmentSubmissionListItemResponse` entries (`submissionId`, `studentId`, `studentName`, `assignmentId`, `repositoryUrl`, `submittedAtUtc`, `assignmentDueDate`, `isLate`, `timelinessStatus`, `status`) ordered newest first, or `404 Not Found` if the assignment does not exist.
+
+## PATCH /api/submissions/{submissionId}/review
+
+Marks a submission as `Reviewed` on behalf of a verified instructor and appends a `"Reviewed"` entry to the submission history log.
+
+```json
+{
+  "instructorId": "00000000-0000-0000-0000-000000000000",
+  "status": "Reviewed"
+}
+```
+
+Status outcomes:
+- `200 OK`: updated `SubmissionResponse` with `status: "Reviewed"` (and unchanged `submittedAtUtc`).
+- `400 Bad Request`: empty identifiers or unsupported status.
+- `403 Forbidden`: `instructorId` belongs to a `Student`.
+- `404 Not Found`: instructor or submission does not exist.
+
+## GET /api/submissions/{submissionId}/history
+
+Returns `200 OK` with a chronological array of `SubmissionHistoryEntryResponse` (`action`: `"Submitted"`, `"Resubmitted"`, `"Reviewed"` + `occurredAtUtc`) for that submission, or `404 Not Found`.
+
+## GET /api/assignments/{assignmentId}/history
+
+Returns `200 OK` with the chronological array of all `SubmissionHistoryEntryResponse` events across the assignment, or `404 Not Found`. See `Reviews.http` for REST Client examples.

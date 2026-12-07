@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignment Studio — Clean Architecture Showcase</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">AS</div>
+      <div>
+        <h1>Assignment Studio</h1>
+        <p class="brand-sub">Clean Architecture · Minimal API · Background Worker</p>
+      </div>
+    </div>
+
+    <nav class="role-switcher" role="tablist" aria-label="Workspace role">
+      <button type="button" class="role-tab active" data-role="Admin" role="tab" aria-selected="true">Admin</button>
+      <button type="button" class="role-tab" data-role="Instructor" role="tab" aria-selected="false">Instructor</button>
+      <button type="button" class="role-tab" data-role="Student" role="tab" aria-selected="false">Student</button>
+    </nav>
+
+    <div class="persona-controls">
+      <div class="persona-picker">
+        <label for="activeUserSelect">Active Persona</label>
+        <select id="activeUserSelect" aria-label="Active user persona">
+          <option value="">No users loaded yet</option>
+        </select>
+      </div>
+      <label class="mismatch-toggle" title="Allow selecting a user from another role to demonstrate 403 Forbidden enforcement">
+        <input type="checkbox" id="allowRoleMismatch" />
+        <span>Demo 403</span>
+      </label>
+      <button type="button" id="toggleTraceBtn" class="btn btn-ghost">
+        API Trace <span id="traceCount" class="pill pill-neutral">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="globalBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- ADMIN WORKSPACE -->
+    <section id="view-Admin" class="workspace active" aria-label="Admin workspace">
+      <div class="workspace-header">
+        <div>
+          <span class="eyebrow">USER-01 · USER-02</span>
+          <h2>User Directory &amp; Role Registration</h2>
+          <p>Authenticate with your session registration key to register Instructors and Students and switch personas across workspaces.</p>
+        </div>
+        <div class="key-bar">
+          <input type="password" id="adminKeyInput" placeholder="Enter X-Registration-Key" autocomplete="off" />
+          <button type="button" id="connectAdminBtn" class="btn btn-primary">Connect &amp; Load</button>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-head">
+            <h3>Register New User</h3>
+            <span class="endpoint-tag">POST /api/users</span>
+          </div>
+          <form id="registerUserForm" class="stack">
+            <div class="field">
+              <label for="newUserName">Full Name</label>
+              <input type="text" id="newUserName" maxlength="100" placeholder="e.g. Dr. Ada Lovelace" required />
+            </div>
+            <div class="field">
+              <label for="newUserRole">Assigned Role</label>
+              <select id="newUserRole" required>
+                <option value="Instructor">Instructor</option>
+                <option value="Student">Student</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Register User</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>Registered Users</h3>
+            <div class="card-actions">
+              <span class="endpoint-tag">GET /api/users</span>
+              <button type="button" id="refreshUsersBtn" class="btn btn-sm btn-ghost">Refresh</button>
+            </div>
+          </div>
+          <div id="usersListContainer" class="table-wrap">
+            <p class="empty-state">Enter your <code>X-Registration-Key</code> above and click <strong>Connect &amp; Load</strong> to view registered users.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- INSTRUCTOR WORKSPACE -->
+    <section id="view-Instructor" class="workspace" aria-label="Instructor workspace">
+      <div class="workspace-header">
+        <div>
+          <span class="eyebrow">ASG-01 · ASG-02 · REV-01 · REV-02 · REV-03</span>
+          <h2>Instructor Studio</h2>
+          <p>Publish assignments, inspect student submissions, mark work as reviewed, and audit chronological history logs.</p>
+        </div>
+        <button type="button" id="refreshInstructorBtn" class="btn btn-ghost">Refresh Assignments</button>
+      </div>
+
+      <div class="grid-instructor">
+        <article class="card">
+          <div class="card-head">
+            <h3>Create Assignment</h3>
+            <span class="endpoint-tag">POST /api/assignments</span>
+          </div>
+          <form id="createAssignmentForm" class="stack">
+            <div class="field">
+              <label for="assignmentName">Title</label>
+              <input type="text" id="assignmentName" maxlength="200" placeholder="e.g. Clean Architecture Lab" required />
+            </div>
+            <div class="field">
+              <label for="assignmentDescription">Description</label>
+              <textarea id="assignmentDescription" rows="3" maxlength="2000" placeholder="Outline deliverables, rubric expectations, and repository guidelines..." required></textarea>
+            </div>
+            <div class="field">
+              <label for="assignmentDueDate">Due Date (UTC)</label>
+              <input type="date" id="assignmentDueDate" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Publish Assignment</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>Published Assignments</h3>
+            <span class="endpoint-tag">GET /api/assignments</span>
+          </div>
+          <div id="instructorAssignmentsList" class="card-list">
+            <p class="empty-state">No assignments published yet.</p>
+          </div>
+        </article>
+      </div>
+
+      <div id="instructorReviewPanel" class="grid-two hidden">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 id="reviewPanelTitle">Submissions</h3>
+              <p id="reviewPanelSub" class="muted"></p>
+            </div>
+            <span class="endpoint-tag">GET /submissions · PATCH /review</span>
+          </div>
+          <div id="instructorSubmissionsContainer" class="table-wrap">
+            <p class="empty-state">Select an assignment above to inspect submissions.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 id="historyPanelTitle">Chronological History</h3>
+              <p id="historyPanelSub" class="muted">Submitted, Resubmitted &amp; Reviewed events</p>
+            </div>
+            <button type="button" id="showAssignmentHistoryBtn" class="btn btn-sm btn-ghost">All Assignment Events</button>
+          </div>
+          <div id="historyTimelineContainer" class="timeline">
+            <p class="empty-state">No history events recorded yet.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- STUDENT WORKSPACE -->
+    <section id="view-Student" class="workspace" aria-label="Student workspace">
+      <div class="workspace-header">
+        <div>
+          <span class="eyebrow">ASG-03 · ACC-01–03 · SUB-01–04 · ASYNC WORKER</span>
+          <h2>Student Desk</h2>
+          <p>Browse available assignments, accept to provision a repository (with duplicate protection), submit URLs, and watch background notifications arrive.</p>
+        </div>
+        <button type="button" id="refreshStudentBtn" class="btn btn-ghost">Refresh Desk</button>
+      </div>
+
+      <div class="grid-student">
+        <article class="card">
+          <div class="card-head">
+            <h3>Available Assignments</h3>
+            <span class="endpoint-tag">GET /api/assignments · POST /api/acceptances</span>
+          </div>
+          <div id="studentAssignmentsList" class="card-list">
+            <p class="empty-state">No assignments are currently available.</p>
+          </div>
+        </article>
+
+        <div class="stack">
+          <article class="card">
+            <div class="card-head">
+              <h3>Submit Repository URL</h3>
+              <span class="endpoint-tag">POST /api/submissions</span>
+            </div>
+            <p id="selectedStudentAssignmentLabel" class="muted">Select an assignment from the list to submit or inspect your latest timestamp.</p>
+            <form id="submitWorkForm" class="stack">
+              <div class="field">
+                <label for="submissionUrlInput">Repository URL (http / https)</label>
+                <input type="url" id="submissionUrlInput" placeholder="https://localhost/repos/clean-architecture-lab" required />
+              </div>
+              <button type="submit" id="submitWorkBtn" class="btn btn-primary" disabled>Submit Repository URL</button>
+            </form>
+
+            <div id="latestSubmissionCard" class="sub-card hidden">
+              <div class="sub-card-head">
+                <strong>Latest Recorded Submission</strong>
+                <div id="latestSubmissionBadges" class="pill-group"></div>
+              </div>
+              <dl class="meta-grid" id="latestSubmissionMeta"></dl>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Background Worker Notifications</h3>
+                <p class="muted">Channel&lt;T&gt; → AssignmentAcceptedWorker → Database</p>
+              </div>
+              <button type="button" id="refreshNotificationsBtn" class="btn btn-sm btn-ghost">Refresh</button>
+            </div>
+            <div id="notificationsList" class="notif-list">
+              <p class="empty-state">Accept an assignment as a Student to watch the async worker persist a notification here.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIVE ARCHITECTURE TRACE DRAWER -->
+  <aside id="traceDrawer" class="trace-drawer hidden" aria-label="Live API architecture trace">
+    <div class="trace-header">
+      <div>
+        <strong>Live API &amp; Architecture Trace</strong>
+        <span class="muted">Every UI action hits the real ASP.NET Core Minimal API → Application → Domain → EF Core pipeline</span>
+      </div>
+      <div class="card-actions">
+        <button type="button" id="clearTraceBtn" class="btn btn-sm btn-ghost">Clear</button>
+        <button type="button" id="closeTraceBtn" class="btn btn-sm btn-ghost">Close</button>
+      </div>
+    </div>
+    <div id="traceList" class="trace-list">
+      <p class="empty-state">Interact with any workspace to inspect live HTTP requests and status codes.</p>
+    </div>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>

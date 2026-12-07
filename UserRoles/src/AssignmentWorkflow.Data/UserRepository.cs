@@ -26,4 +26,14 @@ public sealed class UserRepository : IUserRepository
     {
         return context.Users.AsNoTracking().SingleOrDefaultAsync(user => user.UserId == userId, cancellationToken);
     }
+
+    /// <summary>Lists all registered users ordered by role then name without change tracking.</summary>
+    public async Task<IReadOnlyList<User>> ListAllAsync(CancellationToken cancellationToken)
+    {
+        return await context.Users
+            .AsNoTracking()
+            .OrderBy(user => user.Role)
+            .ThenBy(user => user.Name)
+            .ToListAsync(cancellationToken);
+    }
 }

@@ -1,0 +1,34 @@
+@implements IDisposable
+
+<FluentCard Style="max-width: 680px; padding: 20px;">
+    <h4>Submission History</h4>
+
+    @if (isLoading)
+    {
+        <FluentProgressRing />
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error">
+            @errorMessage
+        </FluentMessageBar>
+    }
+    else if (entries.Count == 0)
+    {
+        <FluentMessageBar Intent="MessageIntent.Info">
+            No history events recorded for this submission.
+        </FluentMessageBar>
+    }
+    else
+    {
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="8">
+            @foreach (var entry in entries)
+            {
+                <div style="border-left: 3px solid var(--accent-fill-rest); padding-left: 12px;">
+                    <strong>@entry.Action</strong>
+                    <div><small>@entry.OccurredAtUtc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")</small></div>
+                </div>
+            }
+        </FluentStack>
+    }
+</FluentCard>

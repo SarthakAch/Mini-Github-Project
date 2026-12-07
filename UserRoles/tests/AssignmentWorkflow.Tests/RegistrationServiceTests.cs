@@ -45,5 +45,9 @@ public sealed class RegistrationServiceTests
         {
             return Task.FromResult<User?>(null);
         }
+        public Task<IReadOnlyList<User>> ListAllAsync(CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<User>>([]);
+        }
     }
 }

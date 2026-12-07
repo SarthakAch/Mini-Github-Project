@@ -3,5 +3,6 @@
     <ProjectReference Include="../AssignmentWorkflow.Application/AssignmentWorkflow.Application.csproj" />
     <ProjectReference Include="../AssignmentWorkflow.Contracts/AssignmentWorkflow.Contracts.csproj" />
     <ProjectReference Include="../AssignmentWorkflow.Data/AssignmentWorkflow.Data.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
   </ItemGroup>
 </Project>

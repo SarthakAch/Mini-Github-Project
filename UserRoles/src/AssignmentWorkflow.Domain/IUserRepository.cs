@@ -8,4 +8,7 @@ public interface IUserRepository
 
     /// <summary>Finds a user by identifier, or returns null.</summary>
     Task<User?> FindAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Lists all registered users ordered by role then name.</summary>
+    Task<IReadOnlyList<User>> ListAllAsync(CancellationToken cancellationToken);
 }

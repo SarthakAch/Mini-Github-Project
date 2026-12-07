@@ -1,0 +1,70 @@
+@baseUrl = https://localhost:7043
+@adminKey = REPLACE_WITH_YOUR_LOCAL_KEY
+
+### 01 Create an instructor. Expect 201.
+# @name createInstructor
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Dr. Ada Lovelace",
+  "userRole": "Instructor"
+}
+
+### 02 Create a student. Expect 201.
+# @name createStudent
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-Registration-Key: {{adminKey}}
+
+{
+  "name": "Sarthak Acharya",
+  "userRole": "Student"
+}
+
+### 03 Create an assignment. Expect 201.
+# @name createAssignment
+POST {{baseUrl}}/api/assignments
+Content-Type: application/json
+
+{
+  "instructorId": "{{createInstructor.response.body.$.userId}}",
+  "name": "Clean Architecture Lab",
+  "description": "Submit your repository URL before the due date.",
+  "dueDate": "2026-12-20"
+}
+
+### 04 Submit a repository URL (first attempt). Expect 201 and timelinessStatus = "On Time".
+# @name firstSubmission
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "{{createStudent.response.body.$.userId}}",
+  "assignmentId": "{{createAssignment.response.body.$.assignmentId}}",
+  "repositoryUrl": "https://localhost/repos/mini-github-v1"
+}
+
+### 05 Resubmit with an updated URL. Expect 201 with newer timestamp.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "{{createStudent.response.body.$.userId}}",
+  "assignmentId": "{{createAssignment.response.body.$.assignmentId}}",
+  "repositoryUrl": "https://localhost/repos/mini-github-v2"
+}
+
+### 06 Check latest submission and due-date timeliness status. Expect 200 with v2 URL.
+GET {{baseUrl}}/api/submissions/latest?studentId={{createStudent.response.body.$.userId}}&assignmentId={{createAssignment.response.body.$.assignmentId}}
+
+### 07 Invalid repository URL. Expect 400.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "{{createStudent.response.body.$.userId}}",
+  "assignmentId": "{{createAssignment.response.body.$.assignmentId}}",
+  "repositoryUrl": "not-a-valid-url"
+}

@@ -45,4 +45,14 @@ public sealed class UserEndpoints
         }
         return Results.Ok(new UserResponse(user.UserId, user.Name, user.Role));
     }
+
+    /// <summary>Returns all registered users for role-switching and administration.</summary>
+    public async Task<IResult> ListAsync(CancellationToken cancellationToken)
+    {
+        var users = await service.ListAllAsync(cancellationToken);
+        var response = users
+            .Select(user => new UserResponse(user.UserId, user.Name, user.Role))
+            .ToArray();
+        return Results.Ok(response);
+    }
 }

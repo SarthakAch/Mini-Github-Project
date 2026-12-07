@@ -1,0 +1,71 @@
+@implements IDisposable
+
+<FluentCard Style="max-width: 860px; padding: 24px;">
+    <h3>Assignment Submissions</h3>
+
+    @if (!string.IsNullOrWhiteSpace(statusMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Success" Style="margin-bottom: 12px;">
+            @statusMessage
+        </FluentMessageBar>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" Style="margin-bottom: 12px;">
+            @errorMessage
+        </FluentMessageBar>
+    }
+
+    @if (isLoading)
+    {
+        <FluentProgressRing />
+    }
+    else if (submissions.Count == 0)
+    {
+        <FluentMessageBar Intent="MessageIntent.Info">
+            No submissions have been recorded for this assignment yet.
+        </FluentMessageBar>
+    }
+    else
+    {
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            @foreach (var item in submissions)
+            {
+                <FluentCard Style="padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                        <div>
+                            <strong>@item.StudentName</strong>
+                            <div>Repository: @item.RepositoryUrl</div>
+                            <small>
+                                Submitted: @item.SubmittedAtUtc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")
+                                | Timeliness: @item.TimelinessStatus
+                                | Status: <strong>@item.Status</strong>
+                            </small>
+                        </div>
+
+                        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="8">
+                            <FluentButton Appearance="Appearance.Accent"
+                                          Disabled="@(item.Status == AssignmentWorkflow.Domain.SubmissionReviewStatus.Reviewed || busySubmissionId == item.SubmissionId)"
+                                          OnClick="() => MarkReviewedAsync(item.SubmissionId)">
+                                @(item.Status == AssignmentWorkflow.Domain.SubmissionReviewStatus.Reviewed ? "Reviewed" : "Mark as Reviewed")
+                            </FluentButton>
+
+                            <FluentButton Appearance="Appearance.Outline"
+                                          OnClick="() => SelectHistoryAsync(item.SubmissionId)">
+                                View History
+                            </FluentButton>
+                        </FluentStack>
+                    </div>
+                </FluentCard>
+            }
+        </FluentStack>
+    }
+
+    @if (selectedHistorySubmissionId.HasValue)
+    {
+        <div style="margin-top: 20px;">
+            <SubmissionHistoryLog SubmissionId="selectedHistorySubmissionId.Value" />
+        </div>
+    }
+</FluentCard>

@@ -6,3 +6,6 @@ TestResults/
 .env
 *.local.http
 appsettings.*.local.json
+*.db
+*.db-shm
+*.db-wal
