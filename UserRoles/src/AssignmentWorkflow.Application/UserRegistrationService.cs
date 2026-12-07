@@ -32,4 +32,11 @@ public sealed class UserRegistrationService
     {
         return repository.FindAsync(userId, cancellationToken);
     }
+
+    /// <summary>Lists all registered users.</summary>
+    public Task<IReadOnlyList<User>> ListAllAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return repository.ListAllAsync(cancellationToken);
+    }
 }

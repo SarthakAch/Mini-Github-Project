@@ -106,4 +106,22 @@ public sealed class DatabaseModelTests
             entity.FindProperty(nameof(Notification.Message))!.GetMaxLength());
         Assert.Equal(2, entity.GetForeignKeys().Count());
     }
+
+    [Fact]
+    public void MappingConfiguresSubmissionsTableConstraintsAndImmutability()
+    {
+        using var context = CreateContext();
+        var entity = context.Model.FindEntityType(typeof(Submission))!;
+        Assert.Equal("Submissions", entity.GetTableName());
+        Assert.Equal(
+            nameof(Submission.SubmissionId),
+            Assert.Single(entity.FindPrimaryKey()!.Properties).Name);
+        Assert.Equal(
+            Submission.MaximumRepositoryUrlLength,
+            entity.FindProperty(nameof(Submission.RepositoryUrl))!.GetMaxLength());
+        Assert.Equal(
+            PropertySaveBehavior.Throw,
+            entity.FindProperty(nameof(Submission.SubmittedAtUtc))!.GetAfterSaveBehavior());
+        Assert.Equal(2, entity.GetForeignKeys().Count());
+    }
 }

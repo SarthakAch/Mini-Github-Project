@@ -63,3 +63,19 @@ The integration tests host the actual API and actual EF repository against an is
 - **Application:** Updated `AssignmentAcceptanceService` to enqueue `AssignmentAcceptedEvent` after persisting `StudentRepository`. Added `AssignmentAcceptedEventProcessor` (creates and persists `Notification`) and `NotificationQueryService`.
 - **Data:** Added `InMemoryAssignmentEventQueue` (`System.Threading.Channels`), `NotificationConfiguration`, `NotificationRepository`, `DbSet<Notification>`, frozen `NotificationsV5Model`, and migration `20261206000500_AddNotifications`.
 - **Api:** Added `AssignmentAcceptedWorker` (`BackgroundService` consuming the queue via `IServiceScopeFactory` so each event runs in a fresh DI scope) and `NotificationEndpoints` (`GET /api/notifications/{userId:guid}`).
+
+## Stories #8, #9, #23 Extension — Submissions, Timestamps & Timeliness (`SUB-01–04`)
+
+- **Domain:** Added `Submission` (`SubmissionId`, `StudentId`, `AssignmentId`, `RepositoryUrl`, `SubmittedAtUtc`, `IsLate`, `Status`), `SubmissionReviewStatus`, `SubmissionTimeliness`, and `ISubmissionRepository`. Validates absolute `http`/`https` URLs, student-only submission, and compares `SubmittedAtUtc` against `Assignment.DueDate`.
+- **Application:** Added `SubmissionService` recording immutable timestamps via `TimeProvider`, supporting multiple resubmissions, and exposing latest submission timeliness status.
+- **Contracts:** Added `SubmitAssignmentRequest` and `SubmissionResponse` (with `AssignmentDueDate`, `IsLate`, `TimelinessStatus`, and `Status`).
+- **Data:** Added `SubmissionConfiguration` (`CK_Submissions_Status`, `PropertySaveBehavior.Throw` on `SubmittedAtUtc` for immutability), `SubmissionRepository`, `DbSet<Submission>`, frozen `SubmissionsV6Model`, and migration `20261206000600_AddSubmissions`.
+- **Api & Components:** Added `SubmissionEndpoints` (`POST /api/submissions`, `GET /api/submissions/{submissionId:guid}`, `GET /api/submissions/latest`) and Fluent UI `AssignmentSubmissionForm` displaying `"On Time"` / `"Late"` feedback.
+
+## Stories #11, #12, #22 Extension — Instructor Review & Submission History (`REV-01–03`)
+
+- **Domain:** Added `SubmissionHistoryEntry` (`SubmissionHistoryEntryId`, `SubmissionId`, `AssignmentId`, `Action`, `OccurredAtUtc`) and `ISubmissionHistoryRepository`; extended `ISubmissionRepository` with `ListByAssignmentAsync` and `UpdateAsync`.
+- **Application:** Added `InstructorReviewService` (`ListAssignmentSubmissionsAsync`, `MarkReviewedAsync` verifying `UserRole.Instructor`, `GetSubmissionHistoryAsync`, `GetAssignmentHistoryAsync`); updated `SubmissionService` to append `"Submitted"` / `"Resubmitted"` history entries automatically.
+- **Contracts:** Added `AssignmentSubmissionListItemResponse`, `ReviewSubmissionRequest`, and `SubmissionHistoryEntryResponse`.
+- **Data:** Added `SubmissionHistoryConfiguration`, `SubmissionHistoryRepository`, `DbSet<SubmissionHistoryEntry>`, frozen `SubmissionHistoryV7Model`, and migration `20261206000700_AddSubmissionHistory`. `SubmissionRepository.UpdateAsync` modifies only `Status`, preserving `SubmittedAtUtc` immutability.
+- **Api & Components:** Added `InstructorReviewEndpoints` (`GET /api/assignments/{assignmentId}/submissions`, `PATCH /api/submissions/{submissionId}/review`, `GET /api/submissions/{submissionId}/history`, `GET /api/assignments/{assignmentId}/history`) and Fluent UI `InstructorSubmissionsList` and `SubmissionHistoryLog` components.

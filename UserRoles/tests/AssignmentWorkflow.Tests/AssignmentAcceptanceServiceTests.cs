@@ -155,6 +155,8 @@ public sealed class AssignmentAcceptanceServiceTests
         public Task AddAsync(User user, CancellationToken cancellationToken) { users.Add(user); return Task.CompletedTask; }
         public Task<User?> FindAsync(Guid userId, CancellationToken cancellationToken) =>
             Task.FromResult(users.SingleOrDefault(u => u.UserId == userId));
+        public Task<IReadOnlyList<User>> ListAllAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<User>>([.. users]);
     }
 
     private sealed class InMemoryAssignmentRepository(params Assignment[] seeded) : IAssignmentRepository

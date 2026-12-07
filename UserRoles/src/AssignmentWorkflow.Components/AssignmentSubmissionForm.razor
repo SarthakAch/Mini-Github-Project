@@ -1,0 +1,47 @@
+@implements IDisposable
+
+<FluentCard Style="max-width: 560px; padding: 24px;">
+    <h3>Submit Assignment</h3>
+
+    @if (latestSubmission is not null)
+    {
+        <FluentMessageBar Intent="@(latestSubmission.IsLate ? MessageIntent.Warning : MessageIntent.Success)"
+                          Style="margin-bottom: 16px;">
+            Submission recorded (@latestSubmission.TimelinessStatus) at
+            @latestSubmission.SubmittedAtUtc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")
+            (Due: @latestSubmission.AssignmentDueDate.ToString("yyyy-MM-dd")).
+        </FluentMessageBar>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <FluentMessageBar Intent="MessageIntent.Error" Style="margin-bottom: 16px;">
+            @errorMessage
+        </FluentMessageBar>
+    }
+
+    <EditForm Model="this" OnValidSubmit="HandleSubmitAsync">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12">
+            <FluentTextField @bind-Value="studentIdText"
+                             Label="Student ID (GUID)"
+                             Required="true"
+                             Style="width: 100%;" />
+
+            <FluentTextField @bind-Value="assignmentIdText"
+                             Label="Assignment ID (GUID)"
+                             Required="true"
+                             Style="width: 100%;" />
+
+            <FluentTextField @bind-Value="repositoryUrl"
+                             Label="Repository URL (https://...)"
+                             Required="true"
+                             Style="width: 100%;" />
+
+            <FluentButton Type="ButtonType.Submit"
+                          Appearance="Appearance.Accent"
+                          Disabled="isSubmitting">
+                @(isSubmitting ? "Submitting..." : "Submit Repository URL")
+            </FluentButton>
+        </FluentStack>
+    </EditForm>
+</FluentCard>

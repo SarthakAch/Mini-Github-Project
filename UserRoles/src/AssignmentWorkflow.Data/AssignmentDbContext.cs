@@ -21,6 +21,12 @@ public sealed class AssignmentDbContext : DbContext
     /// <summary>Notifications generated asynchronously by the background event worker.</summary>
     public DbSet<Notification> Notifications => Set<Notification>();
 
+    /// <summary>Student assignment submissions with immutable timestamps.</summary>
+    public DbSet<Submission> Submissions => Set<Submission>();
+
+    /// <summary>Chronological submission lifecycle audit entries.</summary>
+    public DbSet<SubmissionHistoryEntry> SubmissionHistoryEntries => Set<SubmissionHistoryEntry>();
+
     /// <summary>Applies entity mappings.</summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,5 +35,7 @@ public sealed class AssignmentDbContext : DbContext
         modelBuilder.ApplyConfiguration(new AssignmentConfiguration());
         modelBuilder.ApplyConfiguration(new StudentRepositoryConfiguration());
         modelBuilder.ApplyConfiguration(new NotificationConfiguration());
+        modelBuilder.ApplyConfiguration(new SubmissionConfiguration());
+        modelBuilder.ApplyConfiguration(new SubmissionHistoryConfiguration());
     }
 }

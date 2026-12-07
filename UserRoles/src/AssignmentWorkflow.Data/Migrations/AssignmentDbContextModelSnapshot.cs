@@ -10,6 +10,6 @@ public sealed class AssignmentDbContextModelSnapshot : ModelSnapshot
     /// <summary>Builds the current snapshot.</summary>
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
-        NotificationsV5Model.Build(modelBuilder);
+        SubmissionHistoryV7Model.Build(modelBuilder);
     }
 }

@@ -94,6 +94,12 @@ public sealed class AssignmentCreationServiceTests
         {
             return Task.FromResult(users.SingleOrDefault(user => user.UserId == userId));
         }
+
+        public Task<IReadOnlyList<User>> ListAllAsync(CancellationToken cancellationToken)
+        {
+            IReadOnlyList<User> snapshot = [.. users];
+            return Task.FromResult(snapshot);
+        }
     }
 
     private sealed class InMemoryAssignmentRepository : IAssignmentRepository
