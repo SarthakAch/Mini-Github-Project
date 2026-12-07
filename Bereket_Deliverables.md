@@ -80,28 +80,3 @@ We implemented an **in-process producer/consumer background pipeline** using .NE
 
 ---
 
-```text
-Bereket — How to Push Your Deliverables to Your Branch & Merge to Main
-======================================================================
-
-1. Clone or pull the latest repo:
-   git clone <Mini-Github-Project-repo-URL>
-   cd Mini-Github-Project
-   git checkout main
-   git pull origin main
-
-2. Create/switch to your branch:
-   git checkout -b Bereket
-
-3. Copy the "docs" folder from this package into the root of Mini-Github-Project:
-   - Mini-Github-Project/docs/System_Overview.md
-   - Mini-Github-Project/docs/ADR-003-Asynchronous-Background-Processing.md
-
-4. Commit and push to your branch:
-   git add docs/System_Overview.md docs/ADR-003-Asynchronous-Background-Processing.md
-   git commit -m "Add System Overview and ADR-003 (Asynchronous Background Processing)"
-   git push -u origin Bereket
-
-5. Open the Mini-Github-Project repository on GitHub, click
-   "Compare & pull request" for branch Bereket -> main, and merge it.
-```
