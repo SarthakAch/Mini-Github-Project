@@ -133,7 +133,4 @@ dotnet test UserRoles.slnx
 
 ---
 
-```text
-Nate — How to Push Your Deliverables to Your Branch & Merge to Main
-===================================================================
 
